@@ -1,6 +1,6 @@
 # Presupuesto de Fabricación, Desglose de Pesos (`mad`) y Guía de Compra en Bolivia
 
-Documento técnico-económico consolidado para el **Dirigible Híbrido de Aire Caliente + 4 Motores A2212 (1000KV)**, calibrado íntegramente sobre el diseño definitivo **`def`** ([historico_dirigible_2026-11-27_def.json](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/especf_optm_hist/historico_dirigible_2026-11-27_def.json), `id = f53b37f3b5`) y el modelo auditado **`v2`** ([modelo.py](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/modelo.py), [evaluador.py](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/evaluador.py)).
+Documento técnico-económico consolidado para el **Dirigible Híbrido de Aire Caliente + 4 Motores A2212 (1000KV)**, calibrado íntegramente sobre el diseño definitivo **`def`** ([`especf_optm_hist/historico_dirigible_2026-11-27_def.json`](especf_optm_hist/historico_dirigible_2026-11-27_def.json), `id = f53b37f3b5`) y el modelo auditado **`v2`** ([`modelo.py`](modelo.py), [`evaluador.py`](evaluador.py)). Para el resumen general del proyecto, véase [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md).
 
 ---
 
@@ -10,15 +10,15 @@ En la configuración definitiva `def` (**`1 / 1` capa simétrica** con manta té
 
 | Parámetro | Valor en `def` | Referencia |
 |---|---|---|
-| Dimensiones exteriores (`L × D`, `V`) | **`8.083 m × 2.275 m`** (`21.90 m³`) | [historico_dirigible_2026-11-27_def.json](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/especf_optm_hist/historico_dirigible_2026-11-27_def.json) |
+| Dimensiones exteriores (`L × D`, `V`) | **`8.083 m × 2.275 m`** (`21.90 m³`) | [`historico_dirigible_2026-11-27_def.json`](especf_optm_hist/historico_dirigible_2026-11-27_def.json) |
 | Superficie casco (`S`) / Película total (`Sc`) | `46.91 m²` / **`107.45 m²`** | Casco + `1/1` capa + tabiques |
 | Flotabilidad aérea (`mflot`) / Residual (`mres`) | `4.460 kg` (`88.5 %`) / `0.581 kg` | Masa total `mtot = 5.041 kg` |
-| Bastidor en H + Góndola (referencia CAD) | Envolvente CAD `600×300×250 mm` (caja interna útil `~400×220×180 mm`), `z_mot = 550 mm`, `dx_mot = 420 mm` | [dirigible_solidworks_referencial_2026-11-27_def.bas](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/especf_optm_hist/dirigible_solidworks_referencial_2026-11-27_def.bas) |
+| Bastidor en H + Góndola (referencia CAD) | Envolvente CAD `600×300×250 mm` (caja interna útil `~400×220×180 mm`), `z_mot = 550 mm`, `dx_mot = 420 mm` | [`dirigible_solidworks_referencial_2026-11-27_def.bas`](especf_optm_hist/dirigible_solidworks_referencial_2026-11-27_def.bas) |
 | Potencia motriz pico (`Pelec` / tope `Pmax`) | **`637.0 W`** / `640.0 W` | Crucero `449.8 W` · Empuje `12.91 N` (`θ = 59.2°`) |
 | Consumo eléctrico auxiliar (`Pad`) | **`45.0 W`** | Incluye ventilador externo de dilución + aviónica |
 | Masa adicional agrupada (`mad`) | **`1,300 g` (`1.30 kg`)** | Incluye estructura, calentador aéreo, válvulas, electrónica y cintas |
 
-En [modelo.py](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/modelo.py#L666-L671), la masa total del artefacto es:
+En [`modelo.py`](modelo.py#L666-L671), la masa total del artefacto es:
 
 $$\text{mart} = m_c + N \cdot m_{\text{mot}} + m_p + m_{\text{ad}} + m_{\text{bat}}, \qquad m_{\text{tot}} = \text{mart} + m_{\text{carga}}$$
 
@@ -36,7 +36,7 @@ Datos reales medidos de la manta térmica comercial adquirida (**FIRSTIME / Camp
 - **Peso medido real:** **`59 g`** $\rightarrow$ gramaje puro `59 / 3.36 = 17.56 g/m²` (espesor real `12 µm`, modelada como `σ = 17.0 g/m²`, cara plateada orientada al interior con `ε = 0.08`).
 - **Cantidad para `Sc = 107.45 m²` (+15 % merma por cortes curvos y tabiques = `~123.6 m²`):** **`37 mantas`** (`123.6 / 3.36 ≈ 36.8`):
   - Compra total: `1` ya adquirida (`30 Bs`) + `36` al por mayor (`36 × 18 Bs = 648 Bs`) = **`678 Bs`** *(o `666 Bs` si las 37 entran al precio mayorista)*.
-- **Por qué se construye con `1 / 1` capa celular:** con `17.0 g/m²`, la primera capa `1/1` ya reduce **`69.5 %`** las pérdidas térmicas (`21.15 kW → 6.45 kW`). Al pasar a `2/1` o `2/2`, la película extra suma entre `+533 g` y `+1,292 g`, obligando a agrandar el casco y superando los `640 W` de los 4 motores A2212 (ver Paneles C y D de `G4` en [graficas.py](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/graficas.py)).
+- **Por qué se construye con `1 / 1` capa celular:** con `17.0 g/m²`, la primera capa `1/1` ya reduce **`69.5 %`** las pérdidas térmicas (`21.15 kW → 6.45 kW`). Al pasar a `2/1` o `2/2`, la película extra suma entre `+533 g` y `+1,292 g`, obligando a agrandar el casco y superando los `640 W` de los 4 motores A2212 (ver Paneles C y D de `G4` en [`graficas.py`](graficas.py) y [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md)).
 - **Unión oficial de la envolvente:** **combinación de cinta de poliéster térmico (`180–200 °C`) y cinta Kapton (`220–260 °C`)**, que permite trabajar con margen seguro hasta `T2 <= 115 °C`. Su peso se contabiliza aparte dentro del **Bloque B7 (`mad`)**.
 
 ---
@@ -109,7 +109,7 @@ Con las distancias del diseño CAD definitivo (`z_mot = 550 mm`, `dx_mot = 420 m
 
 ### B5. Calefactor Aéreo de Etanol (`6.45 kW` netos — Monotubo Simplificado)
 
-Corresponde a la arquitectura definitiva de [calentador_etanol_simple_solidworks_v2.bas](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/especf_optm_hist/calentador_etanol_simple_solidworks_v2.bas): un solo tubo de aluminio con ventilador externo lateral y bandeja-depósito integrada para `~164–180 mL` de etanol (`~25.7 mL/min`).
+Corresponde a la arquitectura definitiva de [`calentador_etanol_simple_solidworks_v2.bas`](especf_optm_hist/calentador_etanol_simple_solidworks_v2.bas): un solo tubo de aluminio con ventilador externo lateral y bandeja-depósito integrada para `~164–180 mL` de etanol (`~25.7 mL/min`).
 
 | Componente | Opción Más Ligera Conseguible en Bolivia | Peso Estándar (g) | Peso Optim. (g) | Precio aprox. (Bs) | Dónde comprar en Bolivia |
 |---|---|---:|---:|---:|---|

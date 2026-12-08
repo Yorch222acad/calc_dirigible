@@ -3,14 +3,22 @@
 Herramienta de ingeniería y modelado físico-económico para el diseño, análisis térmico, aerodinámico, energético y de costos de un **dirigible híbrido no rígido de aire caliente** con propulsión y empuje vectorial mediante rotores eléctricos.
 
 El proyecto cuenta con dos interfaces sobre un mismo núcleo matemático:
-- **Interfaz Web (FastAPI + HTML/JS/KaTeX/Canvas)**: panel lateral con **170 variables** agrupadas en **13 categorías**, vista de ecuaciones en tiempo real con resaltado por dependencias, diagramas de flujo interactivos, **7 gráficas** de sensibilidad/escalabilidad y estudio de diseño **📐 Óptimo y Casos Tipo** (`diseno.py`).
+- **Interfaz Web (FastAPI + HTML/JS/KaTeX/SVG)**: panel lateral con **170 variables** agrupadas en **13 categorías (`C1–C13`)**, vista de ecuaciones en tiempo real con resaltado por dependencias, diagramas de flujo interactivos, **7 gráficas (`G1–G7`)** de sensibilidad/escalabilidad y estudio de diseño **📐 Óptimo y Casos Tipo** (`diseno.py`).
 - **Interfaz CLI (`calc.py`)**: consola interactiva con `rich` para inspeccionar, modificar y equilibrar variables rápidamente.
 
 ---
 
-## ¿Qué cambió y por qué? (Resumen de mejoras y auditoría matemática)
+## Documentación del proyecto
 
-Esta versión incorpora las correcciones de la auditoría matemática y de física térmica sobre el modelo simbólico-numérico:
+- **[CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md)**: Documento maestro único del proyecto (diseño definitivo `def`, análisis multicapa `1/1`, arquitectura térmica dual de calentadores, macros CAD en SolidWorks, síntesis de auditorías V1–V10, estado del informe LaTeX en la laptop, riesgos y próximos pasos).
+- **[PRESUPUESTO_Y_PESO_FABRICACION.md](PRESUPUESTO_Y_PESO_FABRICACION.md)**: Desglose realista de masas (`mad = 1,300 g`), lista de materiales y guía de compra en Bolivia.
+- **[evidencias_programa/INDICE_EVIDENCIAS.md](evidencias_programa/INDICE_EVIDENCIAS.md)**: Catálogo de gráficas, capturas KaTeX, JSONs exportados y registro de auditorías para el informe LaTeX.
+
+---
+
+## ¿Qué cambió y por qué? (Resumen de mejoras `v2` y auditorías V1–V10)
+
+Esta versión incorpora las correcciones de las rondas de auditoría matemática y de física térmica sobre el modelo simbólico-numérico:
 
 ### 1. Área superficial curva exacta de semielipsoides prolados y piel exterior en `Sc`
 - **Qué cambió**: Se corrigió la fórmula de superficie lateral de cada semielipsoide prolado ($c > R$, sin disco ecuatorial) tanto en `modelo.py` como en `evaluador.py`:
@@ -24,7 +32,7 @@ Esta versión incorpora las correcciones de la auditoría matemática y de físi
 
 ### 3. Dinámica por fases (maniobra vs. crucero), inercia del gas (`m`) y disipación `ED`
 - **Qué cambió**:
-  - La masa aparente inercial incluye ahora el gas encerrado junto a la estructura (`map = fap·(mtot + m)`) tanto en avance como en ascenso (`FL = mres·g + map·az`), con un tiempo de rampa de maniobra realista para dirigible (`ta = 18 s`).
+  - La masa aparente inercial incluye el gas encerrado junto a la estructura (`map = fap·(mtot + m)`) tanto en avance como en ascenso (`FL = mres·g + map·az`), con un tiempo de rampa de maniobra realista para dirigible (`ta = 18 s`).
   - Se separó el régimen pico de maniobra (`Ttot`, `Pelec`, `Ptot`) del régimen continuo de crucero estacionario (`Tcruc`, `Pcruc`), integrando la energía eléctrica de misión `Ereq` por fases mediante `tman = min(tm, nv·ta)`.
   - El trabajo aerodinámico `ED = FD·v·tm` se refiere al desplazamiento relativo al aire (`v·tm`) en lugar de la distancia sobre el suelo `dm`.
 
@@ -70,45 +78,20 @@ Con los parámetros iniciales en `modelo.py` (`P1 = 67120 Pa`, `T1 = 15 °C`, `T
 
 ---
 
-## Diseño definitivo de construcción (manta térmica real `12 µm` / `17 g/m²`)
+## Diseño definitivo de construcción (`def` — manta real `12 µm` / `17 g/m²`)
 
-A partir del modelo auditado `v2` ([`CIERRE_AUDITORIAS.md`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/CIERRE_AUDITORIAS.md)), se caracterizó la manta térmica comercial adquirida (**FIRSTIME `160 × 210 cm` = `3.36 m²`**, peso medido **`59 g`** $\rightarrow$ `17.56 g/m²` pura, espesor estándar `ep = 12 µm`) unida mediante **combinación de cinta de poliéster térmico (`180–200 °C`) + cinta Kapton (`220–260 °C`)** (cuyo peso se contabiliza aparte dentro de `mad = 1.30 kg`), fijando un límite térmico seguro de `T2 <= 115 °C`, orientando la cara plateada al interior (`eps = 0.08`) e incorporando márgenes constructivos realistas (`mad = 1.30 kg`, `mcarga = 1.10 kg`, misión `2 × 270 m = 540 m` contra `vv = 6.0 m/s`).
+Calibrado con la manta térmica comercial **FIRSTIME (`160 × 210 cm` = `3.36 m²`, `59 g` reales $\rightarrow$ `17.56 g/m²` pura, `ep = 12 µm`, modelada con `σ = 17.0 g/m²` y `ε = 0.08`)** unida con **cinta de poliéster térmico (`180–200 °C`) + cinta Kapton (`220–260 °C`)** (contabilizada dentro de `mad = 1.30 kg`), fijando `T2 <= 115 °C`, `mcarga = 1.10 kg` y misión `2 × 270 m = 540 m` contra `vv = 6.0 m/s`:
 
-El diseño definitivo exportado en [`especf_optm_hist/historico_dirigible_2026-11-27_def.json`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/especf_optm_hist/historico_dirigible_2026-11-27_def.json) (`id = f53b37f3b5`, **Score `42.01`**, `0` alertas) y su macro CAD en [`especf_optm_hist/dirigible_solidworks_referencial_2026-11-27_def.bas`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/especf_optm_hist/dirigible_solidworks_referencial_2026-11-27_def.bas) quedan establecidos en:
+- **Archivo de parámetros:** [`especf_optm_hist/historico_dirigible_2026-11-27_def.json`](especf_optm_hist/historico_dirigible_2026-11-27_def.json) (`id = f53b37f3b5`, **Score `42.01`**, `0` alertas)
+- **Macro CAD SolidWorks:** [`especf_optm_hist/dirigible_solidworks_referencial_2026-11-27_def.bas`](especf_optm_hist/dirigible_solidworks_referencial_2026-11-27_def.bas)
+- **Casco y aislamiento:** `L = 8.083 m × D = 2.275 m` (`V = 21.90 m³`, `λ = 3.55`, `S = 46.91 m²`), **`1 / 1` capa simétrica** (`e = 29.1 mm`, `Sc = 107.45 m²`, `mc = 1,826.7 g`), `T2 = 114.8 °C`, `U = 1.379 W/(m²·K)`, `Qp = 6,454.6 W` (`69.5 %` ahorro), `tc = 44.7 s` (`dTc = 20 K`).
+- **Propulsión y masas (`4 × A2212`):** `mflot = 4.460 kg` (`88.5 %`), `mres = 0.581 kg`, `mtot = 5.041 kg` (rango útil batería fija `0.7427–1.1000 kg`), `Pelec = 637.0 W` (`Pcruc = 449.8 W`), `Ttot = 12.91 N` (`Tcruc = 9.94 N`), `θ = 59.2° / 55.2°`, `Fexc = +13.32 N`, `mbat = 494.2 g` (`−43.5 %` vs. dron puro equivalente, que resulta inviable en hardware).
+- **Energía y costos:** `Epre = 1,986.8 kJ` (`0.477 Bs`), etanol aéreo `mgm = 113.12 g` (`mp = 131.7 g`, `2.036 Bs`), recarga vuelo `0.040 Bs`, **`Cop = 2.553 Bs` por misión**.
+- **Arquitectura térmica dual:**
+  - **En tierra:** calentador eléctrico compacto con recirculación cerrada por 2 válvulas ([`calentador_tierra_solidworks_referencial_v2.bas`](especf_optm_hist/calentador_tierra_solidworks_referencial_v2.bas), `420 × 220 × 220 mm`, 9 resistencias, `~4.5–6.5 kW`, `~5–8 min`, `0 g` en vuelo).
+  - **En vuelo:** quemador monotubo simplificado de etanol ([`calentador_etanol_simple_solidworks_v2.bas`](especf_optm_hist/calentador_etanol_simple_solidworks_v2.bas), `Ø 212 × 340 mm`, ventilador lateral externo, esponja cerámica `164–180 mL`, `25.7 mL/min`, `SG90`, `NTC <= 150 °C`, difusor cónico).
 
-| Magnitud del diseño definitivo (`def`) | Símbolo | Valor verificado |
-|---|---|---|
-| Casco bi-semielipsoidal (`cf = 2.829 m`, `cr = 5.254 m`, `λ = 3.55`) | `L` / `D` / `V` | `8.083 m` / `2.275 m` / `21.90 m³` (`Vnuc = 20.64`, `Vcel = 1.25 m³`) |
-| Área exterior / Película total Mylar | `S` / `Sc` | `46.91 m²` / `107.45 m²` (`~37 mantas` con merma) |
-| Configuración celular simétrica (`e = 29.1 mm`, `W = 20 cm`) | `ncapS` / `ncapI` / `mc` | **`1 / 1` capa** · `1,826.7 g` (`ep = 12 µm`, `σ = 17.0 g/m²`, `ε = 0.08`) |
-| Desempeño térmico e inercia (`T2 = 114.8 °C`, `dTc = 20 K`) | `U` / `Qp` / `fais` / `tc` | `1.379 W/(m²·K)` / `6,454.6 W` (`69.5 %` ahorro) / `44.7 s` |
-| Reparto de masas (`88.5 %` aire caliente) | `mflot` / `mres` / `mtot` | `4.460 kg` / `0.581 kg` / `5.041 kg` (`capacidad fija: 0.7427–1.1000 kg`) |
-| Propulsión (`4 × A2212`, `v = 7.64 m/s`, `vg = 1.64 m/s`) | `Pelec` / `Pcruc` / `Ttot` / `θ` | `637.0 W` / `449.8 W` / `12.91 N` (`Tcruc = 9.94 N`) / `59.2°` (`55.2°`) |
-| Excedente vertical y batería LiPo | `Fexc` / `mbat` | `+13.32 N` / `494.2 g` (`Ereq = 47.04 Wh`, autonomía `626 m`) |
-| Energías y costos (`dm = 540 m`, `tm = 328.6 s`) | `Epre` / `mgm` / `Cop` | `1,986.8 kJ` (`0.477 Bs`) / `113.12 g` (`2.036 Bs`) / **`2.553 Bs`** (`Recambio: 2.37 vs. 370.63 Bs`) |
-| Macro CAD SolidWorks (góndola `600×300×250 mm`, `gap = 135 mm`) | `X_CB` / holguras | `3.738 m` / `278.9 mm` al casco y `273.0 mm` lateral a góndola |
-
-* **Ventaja frente a dron puro equivalente (`mcarga = 1.1 kg`, `540 m`, `3,350 m s.n.m.`, `vv = 6 m/s`):** un multirrotor equivalente sin sustentación aerostática requeriría `1,029.1 W` pico (`1,009.9 W` crucero, excede `640 W`), `27.67 N` de empuje (excede `22 N`) y `873.9 g` de batería, resultando inviable con los `4 × A2212`; el dirigible híbrido recorta `43.5 %` de batería (`494.2 g`) y hace viable el hardware.
-
-### Por qué se usa solo `1` capa celular (`1/1`) y no multicapa en este caso
-
-Con el gramaje real de la manta comercial (`σ = 17.0 g/m²`, más del doble de `8.4 g/m²` del Mylar de `6 µm`), el **Panel C y Panel D de `G4`** muestran que añadir una segunda o tercera capa penaliza la masa más rápido de lo que ahorra térmicamente:
-
-1. **Barrido sobre el mismo casco (`mflot = 4.46 kg`):** pasar de `0/0` a `1/1` recorta `Qp` de `20.82 kW` a `6.45 kW` (**`−69.5 %`**) cumpliendo todos los topes (`Pelec = 637.0 W`). Al subir a `2/1`, `Qp` baja a `4.87 kW`, pero la película sube a `mc = 2,360.1 g` (`+533 g`) y `Pelec` salta a `815.1 W` (`> 640 W`); en `2/2` llega a `1,103.3 W` y `23.5 N` (`> 22 N`), y en `4/4` alcanza `mc = 5,149.9 g` y `4,024.9 W`.
-2. **Re-optimizando todo el casco (`λ, v, mflot, e, T2, mp`) para cada par de capas (`σ = 17.0 g/m²`):**
-   - `0/0`: `Score = 38.61`, `V = 16.70 m³`, `mc = 669.1 g`, `Qp = 18.04 kW`, `tc = 12.5 s`, `Cop = 4.863 Bs`.
-   - `1/0`: `Score = 39.85`, `V = 19.86 m³`, `mc = 1,175.3 g`, `Qp = 13.44 kW`, `tc = 19.9 s`, `Cop = 4.104 Bs`.
-   - **`1/1` (óptimo definitivo):** `Score = 42.01`, `V = 21.90 m³`, `mc = 1,826.7 g`, `Qp = 6.45 kW`, `tc = 44.7 s`, `Cop = 2.553 Bs`.
-   - `2/1`: `Score = 40.38`, exige crecer a `23.98 m³` (`mc = 2,254.7 g`), apenas reduce `Qp` a `6.35 kW` (porque obliga a reducir `e` y agrandar `S`) y encarece el costo a `2.821 Bs`.
-   - `2/2`: `Score = 37.17`, se dispara a `L = 8.84 m`, `V = 29.20 m³`, `mc = 3,118.7 g`, `mtot = 6.42 kg`, `mbat = 573.2 g` y `Cop = 3.267 Bs`.
-   - **`3/2` o superior:** **sin solución factible** dentro de `640 W / 22 N / 1 kg`.
-
-En consecuencia, `1/1` captura la mayor parte del beneficio aislante sin provocar la "bola de nieve" volumétrica; pasar a `2/1` o `3/2` capas solo vuelve a ser conveniente si se consigue película ultraligera de `6–8 µm` (`σ ≈ 8.4–11 g/m²`).
-
-### Subsistemas térmicos consolidados: calentador eléctrico en tierra y calentador aéreo con etanol
-
-* **Calentador eléctrico compacto en tierra con recirculación ([`calentador_tierra_solidworks_referencial_v2.bas`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/especf_optm_hist/calentador_tierra_solidworks_referencial_v2.bas)):** unidad portátil (`420 × 220 × 220 mm`, `0 g` en vuelo) equipada con ventilador axial interno, 9 resistencias eléctricas, compuerta trasera de aire fresco para inflado inicial desde desinflado, dos mangas acopladas a las válvulas de impulsión y retorno del dirigible y sensor térmico de salida (`100 %` aire limpio, sin combustión). Trabaja en el rango de **`~4.5–6.5 kW`** eléctricos para inyectar `Q = 1,291.4 kJ` útiles (`Epre = 1,986.8 kJ ≈ 0.55 kWh`, `ηpre = 0.65`, costo `Cpre = 0.477 Bs` a tarifa eléctrica `cpre = 0.24 Bs/MJ ≈ 0.85 Bs/kWh`) en **`~5–8 minutos`**, dejando `Vnuc` a `114.8 °C` y `Vcel` a `64.9 °C` al 100 % de flotabilidad antes de soltar amarras.
-* **Calentador aéreo con etanol — Monotubo Simplificado ([`calentador_etanol_simple_solidworks_v2.bas`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/especf_optm_hist/calentador_etanol_simple_solidworks_v2.bas)):** arquitectura ligera elegida para reponer `Qp = 6,454.6 W` netos en vuelo (`~8.61 kW` químicos brutos, `ηcal = 0.75`, `fcal = 1.275`, consumo `20.65 g/min ≈ 25.7 mL/min` de etanol 96 %, `mgm = 113.12 g` en `328.6 s`, reserva a bordo `mp = 131.7 g ≈ 164 mL`). Integra un monotubo de aluminio (`Ø 212 × 340 mm`, fondo cerrado), ventilador lateral externo con cortina de aire anular (`~29 mm`), bandeja-depósito integrada con esponja de fibra cerámica antiderrame, anillo cortaviento, tapa corrediza accionada por microservo `SG90`, malla apagachispas inox, collar ignífugo, sonda `NTC` (`<= 150 °C`) y difusor cónico con plato deflector ranurado. *(La variante de 3 etapas concéntricas en [`calentador_etanol_solidworks_referencial.bas`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/especf_optm_hist/calentador_etanol_solidworks_referencial.bas) se conserva únicamente como respaldo).*
+*(La explicación física completa de por qué se usa `1/1` capa en lugar de multicapa con `17.0 g/m²` y los barridos completos `0/0 → 4/4` están documentados en [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md)).*
 
 ---
 
@@ -126,25 +109,23 @@ En consecuencia, `1/1` captura la mayor parte del beneficio aislante sin provoca
 
 ## Estructura del proyecto
 
-- [`modelo.py`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/modelo.py): Definición simbólica de las **170 variables**, **62 constantes iniciales (`FIJAS_INI`)**, **108 ecuaciones (`ECUACIONES_DEF`)** y **13 categorías (`C1`–`C13`)**.
-- [`evaluador.py`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/evaluador.py): Evaluador numérico puro en `float` con resolución por *tearing* (`area_semielipsoide`, `nuc_hollands`, `resolver_tearing_u`, `resolver_tearing_mbat`, `evaluar_punto`).
-- [`diseno.py`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/diseno.py): Estudio de diseño **Óptimo y Casos Tipo** en `float` puro (6 indicadores ponderados, límites configurables, histórico manual en JSON y 14 familias de Casos Tipo).
-- [`formateo.py`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/formateo.py): Notación de ingeniería, renderizado KaTeX/2D y verificación de alertas conservando el signo físico real.
-- [`flujo.py`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/flujo.py): Grupos temáticos, conexiones inter-categorías, grafo de ecuaciones y notas técnicas.
-- [`graficas.py`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/graficas.py): Generador de las 7 gráficas (`G1`–`G7`).
-- [`app.py`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/app.py): Servidor FastAPI y API REST (`GET /api/estado`, `GET /api/variable/{nombre}`, `POST /api/equilibrio`, `POST /api/modificar`, `POST /api/reiniciar`, `POST /api/diseno/analizar`, `/api/historico`).
-- [`frontend/`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/frontend/index.html): Aplicación web modular (`main.js`, `state.js`, `api.js`, `sidebar.js`, `equations.js`, `charts.js`, `flowchart.js`, `designStudio.js`, `varInput.js`, `balancer.js`, `katex_helper.js` y estilos CSS).
-- [`calc.py`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/calc.py): Calculadora interactiva en terminal (`rich`).
-- [`generar_cad_solidworks.py`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/generar_cad_solidworks.py), [`generar_cad_calentador_simple_solidworks.py`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/generar_cad_calentador_simple_solidworks.py) y [`generar_cad_calentador_solidworks.py`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/generar_cad_calentador_solidworks.py): Generadores de macros VBA para SolidWorks del dirigible (`dirigible_solidworks_referencial_2026-11-27_def.bas`), calentador aéreo simplificado (`calentador_etanol_simple_solidworks_v2.bas`) y versión 3 etapas de respaldo (`calentador_etanol_solidworks_referencial.bas`), junto al CAD del calentador eléctrico en tierra (`calentador_tierra_solidworks_referencial_v2.bas`).
-- [`CIERRE_AUDITORIAS.md`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/CIERRE_AUDITORIAS.md): Consolidación de las rondas de auditoría V1–V10 y criterios de estabilización del modelo `v2`.
-- [`ESTADO_ACTUAL_Y_CALENTADOR.md`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/ESTADO_ACTUAL_Y_CALENTADOR.md), [`RESUMEN_FINAL_DISENO.md`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/RESUMEN_FINAL_DISENO.md), [`PRESUPUESTO_Y_PESO_FABRICACION.md`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/PRESUPUESTO_Y_PESO_FABRICACION.md) y [`texto.md`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/texto.md): Síntesis ejecutiva, arquitectura de calentadores, presupuesto/pesos reales en Bolivia sobre `def` y memoria técnica consolidada.
+- [`modelo.py`](modelo.py): Definición simbólica de las **170 variables**, **62 entradas fijas iniciales (`FIJAS_INI`)**, **108 ecuaciones (`ECUACIONES_DEF`)** y **13 categorías (`C1`–`C13`)**.
+- [`evaluador.py`](evaluador.py): Evaluador numérico puro en `float` con resolución por *tearing*.
+- [`diseno.py`](diseno.py): Estudio de diseño **Óptimo y Casos Tipo** en `float` puro (6 indicadores ponderados, límites configurables, histórico JSON y 14 familias de Casos Tipo).
+- [`formateo.py`](formateo.py): Notación de ingeniería, renderizado KaTeX/2D y verificación de alertas conservando el signo físico real.
+- [`flujo.py`](flujo.py): Grupos temáticos, conexiones inter-categorías, grafo de ecuaciones y notas técnicas.
+- [`graficas.py`](graficas.py): Generador de las 7 gráficas (`G1`–`G7`).
+- [`app.py`](app.py) + [`frontend/index.html`](frontend/index.html): Aplicación web FastAPI y frontend modular.
+- [`calc.py`](calc.py): Calculadora interactiva en terminal (`rich`).
+- [`generar_cad_solidworks.py`](generar_cad_solidworks.py), [`generar_cad_calentador_simple_solidworks.py`](generar_cad_calentador_simple_solidworks.py) y [`generar_cad_calentador_solidworks.py`](generar_cad_calentador_solidworks.py): Generadores de macros VBA para SolidWorks (macros en [`especf_optm_hist/`](especf_optm_hist/)).
+- [`auditar_modelo.py`](auditar_modelo.py) y [`auditar_frontend.py`](auditar_frontend.py): Suites automatizadas de regresión física/matemática y E2E en Chromium.
 
 ---
 
 ## Instalación y ejecución
 
 ### Requisitos
-Python 3 y las dependencias declaradas en [`requirements.txt`](file:///home/yorch/Documentos/archivos-de-programa/vis_std_code/sustentacion_dirigible/requirements.txt) (`sympy`, `fastapi`, `uvicorn`, `rich`, `mpmath`, entre otras).
+Python 3 y las dependencias declaradas en [`requirements.txt`](requirements.txt) (`sympy`, `fastapi`, `uvicorn`, `rich`, `mpmath`, entre otras).
 
 ```bash
 python3 -m venv venv_sus_d
@@ -157,10 +138,12 @@ python3 -m venv venv_sus_d
 ```
 Luego abre el navegador en `http://127.0.0.1:8000`.
 
-### Ejecutar la calculadora por consola (CLI)
+### Ejecutar la calculadora por consola (CLI) y auditorías
 ```bash
 ./venv_sus_d/bin/python calc.py
+./venv_sus_d/bin/python -u auditar_modelo.py
+./venv_sus_d/bin/python -u auditar_frontend.py
 ```
 
-### Contribución y notas locales
-La carpeta `teoria_a_considerar/` está excluida mediante `.gitignore` para mantener notas de trabajo locales fuera del repositorio.
+### Notas locales excluidas del repositorio
+Las carpetas personales y archivos auxiliares locales (`teoria_a_considerar/Propio/`, `teoria_a_considerar/correcciones.pdf`, `historico_disenos.json` y `evidencias_programa.zip`) están excluidos mediante [`.gitignore`](.gitignore).

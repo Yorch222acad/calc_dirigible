@@ -1,0 +1,51 @@
+=== AUDITORIA FISICO-MATEMATICA DEL MODELO (auditar_modelo.py) ===
+[Base] S=40.6477 m² (integral 40.6477), V=20.7747 m³, Pelec=1403.76 W, mbat=1.0515 kg
+[Histórico v1] S=46.4293 m² (integral 46.4293), V=23.2455 m³, Pelec=1808.46 W, mbat=1.3431 kg
+[Punto 1 OK] Rechazo coherente ante cambio de Pmax1=100 W y ante tope_manual más restrictivo.
+[Punto 2 OK] Fija: [0.6716, 1.0000] kg | Redim.: 1.0015 kg (lim. Batería instalada (Ereq/Ptot))
+[Punto 3 OK] θman=74.605° (<75°), θcruc=75.122° (>75°) -> rechazado correctamente.
+[Punto 4 OK] 0/0, 1/0 y 0/1 consistentes entre evaluador y modelo simbólico sin singularidades.
+[Punto 5 OK] Base: Q regional = 926.69 kJ, Epre = 1425.68 kJ, Cpre = 0.3422 Bs
+[Punto 5 OK] Histórico v1: Q regional = 1079.87 kJ, Epre = 1661.33 kJ, Cpre = 0.3987 Bs
+[Punto 6 OK] m_aux(13.6577 kg) == m_base(13.6577 kg) | Caída -10 K = 11.8648%
+[Punto 7 OK] Dron ref (est=0.65 kg, CDA=0.06 m²): mbat=2130.3 g, Pman=1751.3 W, Pcruc=1722.2 W, Ereq=235.2 Wh
+[V3 Punto 1 OK] Sentido físico de hardware bloqueado (backend) y compatible con reglas custom opuestas.
+[V3 Punto 2 OK] Cotas min/max separadas e invariantes al orden: [0.7423, 0.9422] kg para mtot in [4.0, 4.2].
+[V3 Punto 3 OK] Histórico v1 importado intacto y reevaluación v2 creada como registro separado.
+[V3 Punto 4 OK] Factibilidad hardware del dron expuesta en G7 y renderizado SVG seguro ante valores null.
+[V4 Punto 1 OK] Banda estrecha Pelec∈[607, 608] W -> [0.7978, 0.8051] kg (incluye 0.8000 kg) e incompatibles vacíos.
+[V4 Punto 2 OK] Histórico v2 conserva restricciones activas (mtot>=4.1 -> min=0.8423 kg) al guardar, exportar/importar y reevaluar.
+[V5 Punto 1 OK] Banda estrecha [607.30, 607.31] W -> [0.80001, 0.80007] kg, ambos extremos pasan evaluador fijo.
+[V5 Punto 2 OK] Guardado del último óptimo y Casos Tipo bloqueado a pesos y cbat_kg del análisis aprobado.
+[V6 Punto 1 OK] Cop aplicado en intervalo de carga: >=2.046->[0.9719, 1.0] kg | <=2.045->[0.6716, 0.9172] kg.
+[V6 Punto 4 OK] Casos de porcentaje de aire reflejan exactamente frac_aire_pct o marcan aproximación alcanzada.
+[V6 Punto 5 OK] Títulos de viajes reflejan d1 dinámico (840 m para 280 m; 990 m para 330 m).
+[Hipótesis B OK] Enfriamiento regional consistente con Q: Qc=264.77 kJ, tc=157.98 s.
+[V7 Punto 1 OK] Candidato inicial fuera de techo (150 °C) conservado en 'actual' pero excluido del óptimo (<=140/<=130 °C).
+[V7 Punto 2 OK] Autonomía dm_aut en rango de carga: <=850 m->[0.964, 1.0] kg | >=860 m->[0.6668, 0.9266] kg.
+[V7 Punto 3 OK] Etiqueta G7 Panel A explicita criterios independientes: 'Mín. Etot (equipo OK, −10 K ≤ 16%: 130.8°C)'.
+[V7 Punto 4 y 5 OK] Ficha expone dTc dinámico (10 K->72.4 s, 20 K->158.0 s) y README sincronizado.
+[V8 Punto 1 OK] c_recambio en rango redimensionado: <=424.15->max=1.0 kg (424.140 Bs) | desact.->1.0073 kg.
+[V8 Punto 2 OK] Distancias 0.5 m, 1.0 m y 2.0 m conservan dm = nv*d1, tm = dm/vg y cop_por_km.
+[V8 Punto 3 OK] Espesor e <= 0 (-0.01 y 0.0 m) rechazado en modelo, evaluador rápido, diseño y API (400).
+[V9 Punto 1 OK] Fexc conserva N*Tmax1 (13.90 N); Ttot<=13 N admite 1 kg en [0.6668, 1.0] kg y Ttot<=12 N lo rechaza.
+[V9 Punto 2 OK] Baja velocidad conservada (v=0.1->tm=5.0 s, v=0.2->tm=2.5 s) y viento contrario vv=0.12 rechazado (HTTP 400).
+[G4 Multicapa OK] Base 0/0->4/4: Qp=12071.0->1312.4 W, mc=335->1920 g; manta 17.6 g/m²: 1/1=Equipo OK vs 4/4=Sin solución (batería diverge).
+[Barrido] soluciones=50, descartes=31, residuo máximo=4.637e-13
+
+=== RESUMEN CANDIDATO OPTIMO T2<=130°C (DEFECTO MYLAR) ===
+Score=48.28 | T2=129.57 °C | Pelec=638.23 W | Pcruc=470.89 W | Ttot=12.22 N | mbat=562.7 g | Cop=1.623 Bs | Cap.fija=0.6668–1.0 kg
+=== REFERENCIA T2<=95°C ===
+Score=43.88 | Pelec=639.63 W | Pcruc=450.50 W | Ttot=12.77 N | θman=60.26° | θcruc=56.52° | mbat=637.5 g | Epre=1651.0 kJ | Cop=2.047 Bs | Cap.fija=0.6716–1.0 kg
+AUDITORIA V2/V3/V4/V5/V6/V7/V8/V9 SUPERADA
+
+Nota v1->v2: la primera auditoría incluía un escenario que añadía una piel extra con mad + area*sigma; al estar ya integrada la piel exterior en Sc, ese escenario equivale a añadir una segunda piel adicional.
+
+=== AUDITORIA E2E DEL FRONTEND CON CHROMIUM (auditar_frontend.py) ===
+[E2E 1 OK] App cargada en Chromium (62 fijas / 108 calculadas, sin errores de módulos ES6).
+[E2E 2 OK] G7 Panel B renderiza SVG y reporta 'Sin solución' sin colapsar null a 0.
+[E2E 2b OK] G4 muestra 4 paneles (espesor e + efecto multicapa en Paneles C y D).
+[E2E 3 OK] Hardware bloqueado y los 3 botones de guardado (ficha, histórico, Casos Tipo) inmutables ante ediciones sin recalcular.
+[E2E 4 OK] Recálculo 1500 Bs/kg + mtot>=4.1, Aplicar óptimo (sin base vieja), Casos Tipo y reevaluación verificados.
+[E2E 5 OK] Ficha muestra dinámicamente 'Enfriamiento 10 K (tc)' (72.4 s) y 'Enfriamiento 20 K (tc)' (158 s).
+AUDITORIA FRONTEND PLAYWRIGHT SUPERADA
